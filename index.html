@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>M0noDev | Портфолио</title>
+    <style>
+        /* === БАЗА === */
+        :root {
+            --bg-color: #000000;
+            --text-color: #ffffff;
+            --card-bg: rgba(17, 17, 17, 0.85);
+            --border-color: #ffffff;
+            --glow-color: rgba(255, 255, 255, 0.3);
+        }
+
+        /* === СВЕТЛАЯ ТЕМА === */
+        body.light {
+            --bg-color: #ffffff;
+            --text-color: #000000;
+            --card-bg: rgba(240, 240, 240, 0.9);
+            --border-color: #000000;
+            --glow-color: rgba(0, 0, 0, 0.2);
+        }
+
+        body {
+            background: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Segoe UI', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            transition: background 0.5s ease, color 0.5s ease;
+        }
+
+        /* === ФОН === */
+        #bg-canvas {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+        }
+
+        /* === КНОПКА ТЕМЫ === */
+        #theme-toggle {
+            position: absolute;
+            top: 20px; right: 20px;
+            z-index: 10;
+            background: var(--card-bg);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            padding: 10px 15px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 18px;
+            transition: 0.3s;
+        }
+        #theme-toggle:hover {
+            box-shadow: 0 0 15px var(--glow-color);
+        }
+
+        /* === КАРТОЧКА === */
+        .card {
+            position: relative;
+            z-index: 1;
+            border: 1px solid var(--border-color);
+            padding: 40px 30px;
+            border-radius: 20px;
+            width: 350px;
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            text-align: center;
+            box-shadow: 0 0 30px var(--glow-color);
+            transition: all 0.5s ease;
+        }
+
+        .card:hover {
+            box-shadow: 0 0 50px var(--glow-color);
+            transform: translateY(-5px);
+        }
+
+        h1 { margin-top: 0; font-size: 28px; }
+        
+        /* Печатная машинка */
+        .typing-container {
+            height: 24px;
+            margin-bottom: 25px;
+        }
+        .typing {
+            color: #888;
+            font-size: 16px;
+            border-right: 2px solid var(--text-color);
+            white-space: nowrap;
+            overflow: hidden;
+            animation: blink 0.7s infinite;
+        }
+        @keyframes blink {
+            0%, 100% { border-color: transparent; }
+            50% { border-color: var(--text-color); }
+        }
+
+        /* === ССЫЛКИ === */
+        .links {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .links a {
+            color: var(--text-color);
+            text-decoration: none;
+            border: 1px solid var(--border-color);
+            padding: 14px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-weight: 500;
+        }
+
+        .links a:hover {
+            background: var(--text-color);
+            color: var(--bg-color);
+            box-shadow: 0 0 20px var(--glow-color);
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Кнопка смены темы -->
+    <button id="theme-toggle" onclick="toggleTheme()">🌙</button>
+
+    <!-- Фон -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Карточка -->
+    <div class="card">
+        <h1>Привет, я M0noDev! 👋</h1>
+        
+        <!-- Эффект печатной машинки -->
+        <div class="typing-container">
+            <span class="typing" id="typing-text"></span>
+        </div>
+        
+        <div class="links">
+            <!-- ТВОИ ССЫЛКИ -->
+            <a href="https://youtube.com/@mnodev?si=449JRjs-gTIO3xk6" target="_blank">📺 Мой YouTube</a>
+            <a href="https://t.me/M0n0Dev" target="_blank">💬 Мой Telegram</a>
+        </div>
+    </div>
+
+    <!-- === JS СКРИПТЫ === -->
+    <script>
+        // 1. ЭФФЕКТ ПЕЧАТНОЙ МАШИНКИ
+        const textToType = "Делаю сайты и приложения с нуля...";
+        const typingElement = document.getElementById('typing-text');
+        let i = 0;
+        
+        function typeWriter() {
+            if (i < textToType.length) {
+                typingElement.innerHTML += textToType.charAt(i);
+                i++;
+                setTimeout(typeWriter, 70);
+            }
+        }
+        setTimeout(typeWriter, 500);
+
+        // 2. ПЕРЕКЛЮЧАТЕЛЬ ТЕМ
+        function toggleTheme() {
+            document.body.classList.toggle('light');
+            const btn = document.getElementById('theme-toggle');
+            if (document.body.classList.contains('light')) {
+                btn.innerHTML = '☀️';
+            } else {
+                btn.innerHTML = '🌙';
+            }
+        }
+
+        // 3. АНИМИРОВАННЫЙ ФОН (ЗВЕЗДЫ)
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let W = canvas.width = window.innerWidth;
+        let H = canvas.height = window.innerHeight;
+
+        window.addEventListener('resize', () => {
+            W = canvas.width = window.innerWidth;
+            H = canvas.height = window.innerHeight;
+        });
+
+        const stars = [];
+        for (let k = 0; k < 80; k++) {
+            stars.push({
+                x: Math.random() * W,
+                y: Math.random() * H,
+                vx: (Math.random() - 0.5) * 0.5,
+                vy: (Math.random() - 0.5) * 0.5,
+                r: Math.random() * 1.5 + 0.5
+            });
+        }
+
+        function draw() {
+            ctx.fillStyle = document.body.classList.contains('light') ? '#ffffff' : '#000000';
+            ctx.fillRect(0, 0, W, H);
+
+            const isLight = document.body.classList.contains('light');
+            const dotColor = isLight ? '#000000' : '#ffffff';
+            const lineBase = isLight ? '0,0,0' : '255,255,255';
+
+            for (let a = 0; a < stars.length; a++) {
+                for (let b = a + 1; b < stars.length; b++) {
+                    const dx = stars[a].x - stars[b].x;
+                    const dy = stars[a].y - stars[b].y;
+                    const dist = Math.sqrt(dx*dx + dy*dy);
+                    if (dist < 120) {
+                        ctx.beginPath();
+                        ctx.strokeStyle = `rgba(${lineBase}, ${0.2 - dist/600})`;
+                        ctx.moveTo(stars[a].x, stars[a].y);
+                        ctx.lineTo(stars[b].x, stars[b].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+
+            for (let s of stars) {
+                s.x += s.vx; s.y += s.vy;
+                if (s.x < 0 || s.x > W) s.vx *= -1;
+                if (s.y < 0 || s.y > H) s.vy *= -1;
+
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                ctx.fillStyle = dotColor;
+                ctx.fill();
+            }
+
+            requestAnimationFrame(draw);
+        }
+        draw();
+    </script>
+</body>
+</html>
