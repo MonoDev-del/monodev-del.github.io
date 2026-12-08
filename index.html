@@ -5,20 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>M0noDev | Портфолио</title>
     <style>
-        /* === БАЗА И ЦВЕТА === */
+        /* === БАЗА === */
         :root {
             --bg-color: #000000;
             --text-color: #ffffff;
             --card-bg: rgba(17, 17, 17, 0.85);
             --border-color: #ffffff;
             --glow-color: rgba(255, 255, 255, 0.3);
-        }
-        body.light {
-            --bg-color: #ffffff;
-            --text-color: #000000;
-            --card-bg: rgba(240, 240, 240, 0.9);
-            --border-color: #000000;
-            --glow-color: rgba(0, 0, 0, 0.2);
         }
 
         html { scroll-behavior: smooth; }
@@ -28,7 +21,6 @@
             color: var(--text-color);
             font-family: 'Segoe UI', sans-serif;
             margin: 0; padding: 0;
-            transition: background 0.5s ease, color 0.5s ease;
             overflow-x: hidden;
         }
 
@@ -39,22 +31,6 @@
             z-index: 0;
             pointer-events: none;
         }
-
-        #theme-toggle {
-            position: fixed;
-            top: 20px; right: 20px;
-            z-index: 100;
-            background: var(--card-bg);
-            color: var(--text-color);
-            border: 1px solid var(--border-color);
-            padding: 10px 15px;
-            border-radius: 50px;
-            cursor: pointer;
-            font-size: 20px;
-            transition: 0.3s;
-            backdrop-filter: blur(5px);
-        }
-        #theme-toggle:hover { box-shadow: 0 0 15px var(--glow-color); }
 
         /* === ПЛАВАЮЩИЕ ИКОНКИ СПРАВА ВНИЗУ === */
         .floating-socials {
@@ -80,13 +56,29 @@
             backdrop-filter: blur(10px);
             transition: all 0.3s ease;
             box-shadow: 0 0 15px rgba(0,0,0,0.5);
-            font-size: 24px; /* Размер эмодзи */
+            font-size: 24px;
+            animation: pulse 2s infinite;
         }
 
+        .floating-socials a:nth-child(2) { animation-delay: 0.3s; }
+        .floating-socials a:nth-child(3) { animation-delay: 0.6s; }
+
         .floating-socials a:hover {
-            transform: scale(1.1) translateY(-5px);
+            transform: scale(1.2) translateY(-5px);
             background: var(--text-color);
-            box-shadow: 0 0 25px var(--glow-color);
+            box-shadow: 0 0 30px var(--text-color);
+            animation: none;
+        }
+
+        /* === АНИМАЦИЯ ПОЯВЛЕНИЯ (Scroll Reveal) === */
+        .reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.8s cubic-bezier(0.5, 0, 0, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
         }
 
         /* === ОСТАЛЬНОЙ ДИЗАЙН === */
@@ -112,8 +104,9 @@
             text-align: center;
             box-shadow: 0 0 30px var(--glow-color);
             transition: 0.5s;
+            animation: fadeInDown 1s ease forwards;
         }
-        .card:hover { transform: translateY(-5px); box-shadow: 0 0 50px var(--glow-color); }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 0 60px var(--glow-color); border-color: #fff; }
 
         h1 { margin-top: 0; font-size: 28px; }
         
@@ -124,7 +117,6 @@
             white-space: nowrap; overflow: hidden;
             animation: blink 0.7s infinite;
         }
-        @keyframes blink { 0%, 100% { border-color: transparent; } 50% { border-color: var(--text-color); } }
 
         .scroll-down {
             position: absolute;
@@ -134,11 +126,7 @@
             animation: bounce 2s infinite;
             cursor: pointer;
             color: var(--text-color);
-        }
-        @keyframes bounce {
-            0%, 20%, 50%, 80%, 100% { transform: translateY(0) translateX(-50%); }
-            40% { transform: translateY(-20px) translateX(-50%); }
-            60% { transform: translateY(-10px) translateX(-50%); }
+            z-index: 10;
         }
 
         .projects-section {
@@ -163,16 +151,18 @@
             backdrop-filter: blur(10px);
             box-shadow: 0 0 20px var(--glow-color);
             margin-bottom: 40px;
-            transition: 0.3s;
+            transition: 0.4s ease;
         }
-        .project-card:hover { box-shadow: 0 0 30px var(--glow-color); }
+        .project-card:hover { box-shadow: 0 0 40px var(--glow-color); transform: scale(1.02); border-color: #fff; }
 
         .project-img {
             width: 100%; height: 250px;
-            background: #111; /* Цвет заглушки */
+            background: #111;
             display: flex; justify-content: center; align-items: center;
             color: #666; font-size: 18px;
             border-bottom: 1px solid var(--border-color);
+            background-size: cover;
+            background-position: center;
         }
 
         .project-info { padding: 25px; }
@@ -188,7 +178,7 @@
             border: 1px solid var(--border-color);
         }
         .btn-download { background: var(--text-color); color: var(--bg-color); }
-        .btn-download:hover { background: #888; color: #fff; box-shadow: 0 0 15px var(--glow-color); }
+        .btn-download:hover { background: #888; color: #fff; box-shadow: 0 0 20px var(--glow-color); letter-spacing: 1px; }
 
         .footer {
             position: relative; z-index: 1;
@@ -196,18 +186,33 @@
             border-top: 1px solid var(--border-color);
             background: rgba(0,0,0,0.5);
         }
+
+        /* === КЛЮЧЕВЫЕ КАДРЫ === */
+        @keyframes blink { 0%, 100% { border-color: transparent; } 50% { border-color: var(--text-color); } }
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0) translateX(-50%); }
+            40% { transform: translateY(-20px) translateX(-50%); }
+            60% { transform: translateY(-10px) translateX(-50%); }
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.4); }
+            70% { box-shadow: 0 0 0 15px rgba(255, 255, 255, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
+        }
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
     </style>
 </head>
 <body>
 
-    <button id="theme-toggle" onclick="toggleTheme()">🌙</button>
     <canvas id="bg-canvas"></canvas>
 
     <!-- ПЛАВАЮЩИЕ ИКОНКИ (СПРАВА ВНИЗУ) -->
     <div class="floating-socials">
         <a href="https://youtube.com/@mnodev?si=449JRjs-gTIO3xk6" target="_blank" title="YouTube">📺</a>
         <a href="https://t.me/M0n0Dev" target="_blank" title="Telegram">💬</a>
-        <!-- РАБОЧАЯ КНОПКА ДОНАТА -->
         <a href="https://yoomoney.ru/to/4100119705548356" target="_blank" title="Поддержать проект">💰</a>
     </div>
 
@@ -229,13 +234,10 @@
 
     <!-- СЕКЦИЯ 2: Проекты -->
     <div class="projects-section">
-        <h2 class="section-title">Мои Проекты</h2>
+        <h2 class="section-title reveal">Мои Проекты</h2>
         
-        <!-- КАРТОЧКА ПРОЕКТА: BLOOD TEST -->
-        <div class="project-card">
-            <!-- Картинка проекта. Если файла blood-preview.png нет, будет просто серый фон -->
-            <div class="project-img" style="background: url('blood-preview.png') center/cover no-repeat; background-color: #111;">
-            </div>
+        <div class="project-card reveal">
+            <div class="project-img" style="background-image: url('blood-preview.png');"></div>
             <div class="project-info">
                 <h3>🩸 Тест на жизнь</h3>
                 <p>Узнай, сколько лет жизни тебе осталось, пройдя жесткий тест на вредные привычки. Черно-красный дизайн, капли крови и честный результат.</p>
@@ -244,7 +246,6 @@
                 </div>
             </div>
         </div>
-
     </div>
 
     <!-- ПОДВАЛ -->
@@ -267,12 +268,17 @@
         }
         setTimeout(typeWriter, 500);
 
-        // 2. Тема
-        function toggleTheme() {
-            document.body.classList.toggle('light');
-            const btn = document.getElementById('theme-toggle');
-            btn.innerHTML = document.body.classList.contains('light') ? '☀️' : '🌙';
-        }
+        // 2. АНИМАЦИЯ ПОЯВЛЕНИЯ ПРИ СКРОЛЛЕ
+        const revealElements = document.querySelectorAll('.reveal');
+        const revealObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.15 });
+        revealElements.forEach(el => revealObserver.observe(el));
 
         // 3. ФОН И МЫШКА (Звезды)
         const canvas = document.getElementById('bg-canvas');
@@ -302,11 +308,10 @@
         }
 
         function draw() {
-            ctx.fillStyle = document.body.classList.contains('light') ? '#ffffff' : '#000000';
+            ctx.fillStyle = '#000000';
             ctx.fillRect(0, 0, W, H);
-            const isLight = document.body.classList.contains('light');
-            const dotColor = isLight ? '#000000' : '#ffffff';
-            const lineBase = isLight ? '0,0,0' : '255,255,255';
+            const dotColor = '#ffffff';
+            const lineBase = '255,255,255';
 
             for (let a = 0; a < stars.length; a++) {
                 stars[a].x += stars[a].vx; 
